@@ -81,6 +81,8 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
             if (!r.ok()) return r;
             if (!configureServe(r.net, r.error, &r.errKind)) {
                 if (r.errKind == TailnetErrKind::None) r.errKind = TailnetErrKind::Fatal;
+            } else if (serviceInstalled()) {
+                r.net.unattended = readTailscaleUnattended();
             }
             return r;
         };

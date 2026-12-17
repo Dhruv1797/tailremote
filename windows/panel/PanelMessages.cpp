@@ -351,7 +351,8 @@ LRESULT handlePanelAppMessage(HWND w, UINT msg, WPARAM a, LPARAM b) {
         serviceBusy = false;
         if (!window || !IsWindow(w))
             return 0;
-        bool enabling = a != 0;
+        bool enabling = (a & 1) != 0;
+        bool unattendedOff = (a & 2) != 0;
         DWORD err = DWORD(b);
         if (err == 0) {
             wchar_t selfPath[MAX_PATH]{};
@@ -367,6 +368,9 @@ LRESULT handlePanelAppMessage(HWND w, UINT msg, WPARAM a, LPARAM b) {
                         T(enabling ? tv::i18n::Key::ErrEnableRemoteUnlock : tv::i18n::Key::ErrDisableRemoteUnlock)
                             .c_str(),
                         T(tv::i18n::Key::AppTitle).c_str(), MB_ICONWARNING);
+        } else if (err == 0 && enabling && unattendedOff) {
+            MessageBoxW(window, T(tv::i18n::Key::RemoteUnlockUnattendedHint).c_str(),
+                        T(tv::i18n::Key::AppTitle).c_str(), MB_ICONINFORMATION);
         }
         refresh();
         return 0;

@@ -136,6 +136,10 @@ int emitStatus(const JsonDoc& statusDoc, bool includePeers) {
         const bool vddInstalled = status.boolean("virtualDisplayDriverInstalled", false);
         const bool vddDisabled = status.boolean("virtualDisplayDriverDisabled", false);
         const char* vdd = vdd::policy::cliVddStatusLabel(vddInstalled, vddDisabled);
+        if (status.boolean("remoteUnlock", false) && status["tailscaleUnattended"].isBool() &&
+            !status.boolean("tailscaleUnattended", true)) {
+            hints.push_back("Since Tailscale unattended mode is not enabled, this machine will be unavailable on the tailnet following reboot, until a user logs into Windows. Enable 'Run unattended' under Tailscale Preferences, or run `tailscale set --unattended`.");
+        }
         if (vddDisabled) {
             hints.push_back("Virtual Display Driver is disabled in Device Manager. Enable it under Display adapters to add a virtual display.");
         }

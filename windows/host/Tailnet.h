@@ -73,6 +73,10 @@ inline ServeRouteState evaluateServeConfig(
     }
     return ServeRouteState::NeedsConfigure;
 }
+inline std::optional<bool> tailscaleUnattended(JsonVal prefs) {
+    if (!prefs.isObject() || !prefs.contains("ControlURL")) return std::nullopt;
+    return prefs.boolean("ForceDaemon", false);
+}
 bool tailscale(std::wstring args, std::string& out, std::string& err, TailnetErrKind* kindOut = nullptr);
 struct TailnetPeer {
     std::string id, name, dns, os, curAddr, relay, url, deviceType, lastSeen;
@@ -91,6 +95,7 @@ struct Tailnet {
     std::vector<std::string> selfIps;
     std::vector<std::string> certDomains;
     std::vector<TailnetPeer> peers;
+    std::optional<bool> unattended;
 };
 struct TailnetResult {
     Tailnet net;
@@ -99,6 +104,7 @@ struct TailnetResult {
     bool ok() const { return errKind == TailnetErrKind::None; }
 };
 TailnetResult readTailnet();
+std::optional<bool> readTailscaleUnattended();
 std::vector<TailnetPeer> availableDesktops(
     const std::vector<TailnetPeer>& peers,
     std::function<void(const std::vector<TailnetPeer>&)> onPartial = nullptr);

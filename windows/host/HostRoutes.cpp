@@ -239,6 +239,7 @@ void registerCommonRoutes(http::Server& srv, bool isDirect, const bool& test,
                .set("virtualDisplays", physicalModes)
                .set("virtualDisplayDriverInstalled", vddState != vdd::DriverState::NotInstalled)
                .set("virtualDisplayDriverDisabled", vddState == vdd::DriverState::Disabled);
+        if (net.unattended) payload.set("tailscaleUnattended", *net.unattended);
         auto sessArr = payload.addArr("sessions");
         for (const auto& [sid, active] : sessions) {
             auto d = active.session->diagnostics();

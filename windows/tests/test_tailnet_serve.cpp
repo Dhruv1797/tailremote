@@ -2,6 +2,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <string_view>
 
 using namespace tv;
@@ -149,9 +150,39 @@ static void testConflictsAndPublicFunnel() {
     })") == ServeRouteState::PublicFunnel);
 }
 
+static std::optional<bool> unattendedJson(std::string_view json) {
+    auto doc = JsonDoc::parse(json);
+    return tailscaleUnattended(doc.root());
+}
+
+static void testUnattendedPrefs() {
+    CHECK(unattendedJson(R"({
+        "ControlURL": "https://controlplane.tailscale.com",
+        "WantRunning": true,
+        "ForceDaemon": true
+    })") == std::optional<bool>(true));
+
+    CHECK(unattendedJson(R"({
+        "ControlURL": "https://controlplane.tailscale.com",
+        "WantRunning": true,
+        "ForceDaemon": false
+    })") == std::optional<bool>(false));
+
+    CHECK(unattendedJson(R"({
+        "ControlURL": "https://controlplane.tailscale.com",
+        "WantRunning": true
+    })") == std::optional<bool>(false));
+
+    CHECK(!unattendedJson(R"({ "ForceDaemon": true })").has_value());
+    CHECK(!unattendedJson("[]").has_value());
+    CHECK(!unattendedJson("").has_value());
+    CHECK(!unattendedJson("not json").has_value());
+}
+
 int main() {
     testCurrentAndStaleOwnMappings();
     testConflictsAndPublicFunnel();
+    testUnattendedPrefs();
     std::printf("test_tailnet_serve: %d checks passed\n", g_checks);
     return 0;
 }

@@ -2,6 +2,8 @@
 
 Install via the single-file `TailRemote-windows-x64-setup.exe` installer (or extract the portable `.zip` and run `TailRemote.exe` in the signed-in desktop session). Install Tailscale, connect it to the tailnet and enable HTTPS (or switch to LAN / VPN mode). The native Win32 panel uses the Windows system libraries. The tray menu opens the panel or quits the host. Use the HTTPS address shown in the panel on another tailnet device.
 
+Unattended mode (`tailscale set --unattended`, or 'Run unattended' in Tailscale Preferences) needs to be enabled for Remote Unlock over Tailscale to function. Otherwise the machine will fall off the tailnet on reboot, and not reconnect until a user logs in. Both the GUI and `tailremote status` will warn you if this is not enabled.
+
 ## Command-line build
 
 Use PowerShell, CMake 3.24+, Visual Studio 2022 C++ Build Tools with the target architecture and a recent Windows 10/11 SDK. The IDE is optional. The build script verifies downloaded SDKs and headers and writes intermediate files under LocalAppData/TailRemoteBuild.

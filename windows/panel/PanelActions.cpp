@@ -497,10 +497,11 @@ void activate(int id) {
     switch (id) {
     case RemoteUnlock: {
         bool enable = !model.remoteUnlock;
+        bool tailscaleMode = !model.url.empty();
         serviceBusy = true;
         render();
         HWND owner = window;
-        std::thread([owner, enable] {
+        std::thread([owner, enable, tailscaleMode] {
             wchar_t selfPath[MAX_PATH]{};
             GetModuleFileNameW(nullptr, selfPath, MAX_PATH);
             auto hostExe = tv::fs::join(tv::fs::parentPath(selfPath), L"TailRemote.exe");
@@ -521,7 +522,12 @@ void activate(int id) {
                     err = code;
                 CloseHandle(sei.hProcess);
             }
-            PostMessageW(owner, serviceDone, enable ? 1 : 0, LPARAM(err));
+            bool unattendedOff = false;
+            if (enable && err == 0 && tailscaleMode) {
+                auto unattended = tv::readTailscaleUnattended();
+                unattendedOff = unattended && !*unattended;
+            }
+            PostMessageW(owner, serviceDone, WPARAM(enable ? 1 : 0) | WPARAM(unattendedOff ? 2 : 0), LPARAM(err));
         }).detach();
         return;
     }

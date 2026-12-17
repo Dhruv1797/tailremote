@@ -156,6 +156,13 @@ TailnetResult readTailnet() {
     return out;
 }
 
+std::optional<bool> readTailscaleUnattended() {
+    std::string raw, err;
+    if (!tailscale(L"debug prefs", raw, err)) return std::nullopt;
+    auto prefsDoc = JsonDoc::parse(raw);
+    return tailscaleUnattended(prefsDoc.root());
+}
+
 bool configureServe(const Tailnet& net, std::string& err, TailnetErrKind* kindOut) {
     if (kindOut) *kindOut = TailnetErrKind::None;
     std::string raw;
