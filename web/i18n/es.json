@@ -19,6 +19,7 @@
   "mouse.left.aria": "Clic izquierdo o mantener para arrastrar",
   "mouse.mid.aria": "Clic central o mantener para arrastrar",
   "mouse.right.aria": "Clic derecho o mantener para arrastrar",
+  "mouse.move.aria": "Arrastra para mover los controles del ratón. Toca dos veces para restablecer la posición predeterminada.",
   "keys.special": "Teclas especiales",
   "keys.hide": "Ocultar teclado",
   "conn.connecting": "Conectando a tu escritorio…",

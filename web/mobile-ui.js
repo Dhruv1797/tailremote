@@ -1,3 +1,13 @@
+import {
+  DOCK_MOVE_THRESHOLD,
+  clampDockCenter,
+  dockEdge,
+  dockSpot,
+  readDockLayout,
+  viewportOrientation,
+  withDockSpot,
+  writeDockLayout,
+} from './dock-layout.js';
 import { t } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
@@ -39,6 +49,142 @@ export function installMobileUI({
   }
 
   let draggingCount = 0;
+  let dockLayout = readDockLayout(globalThis.localStorage);
+  let lastGripTapAt = -Infinity;
+
+  function viewSize() {
+    return { w: window.innerWidth || 0, h: window.innerHeight || 0 };
+  }
+
+  function placeDock(node, dock, spot) {
+    if (!node?.style?.setProperty) return null;
+    if (!spot) {
+      for (const name of ['dock-placed', 'dock-vertical', 'dock-edge-left', 'dock-edge-right']) {
+        setClass(node, name, false);
+      }
+      node.style.removeProperty?.('--dock-left');
+      node.style.removeProperty?.('--dock-top');
+      return null;
+    }
+    const { w, h } = viewSize();
+    if (!w || !h) return null;
+    const edge = dock === 'mouse' ? dockEdge(spot.x) : null;
+    setClass(node, 'dock-placed', true);
+    setClass(node, 'dock-vertical', Boolean(edge));
+    setClass(node, 'dock-edge-left', edge === 'left');
+    setClass(node, 'dock-edge-right', edge === 'right');
+    const rect = node.getBoundingClientRect?.() || { width: 0, height: 0 };
+    const scale = Number.parseFloat(globalThis.getComputedStyle?.(node)?.getPropertyValue?.('--dock-scale')) || 1;
+    const boxHeight = node.offsetHeight || rect.height;
+    const visualWidth = node.offsetWidth ? node.offsetWidth * scale : rect.width;
+    const visualHeight = node.offsetHeight ? node.offsetHeight * scale : rect.height;
+    let cx = spot.x * w;
+    if (edge === 'left') cx = visualWidth / 2;
+    else if (edge === 'right') cx = w - visualWidth / 2;
+    const center = clampDockCenter(cx, spot.y * h, visualWidth, visualHeight, w, h);
+    node.style.setProperty('--dock-left', `${center.x.toFixed(1)}px`);
+    node.style.setProperty('--dock-top', `${(center.y - boxHeight / 2).toFixed(1)}px`);
+    if (edge) return { x: edge === 'left' ? 0 : 1, y: center.y / h };
+    return { x: center.x / w, y: center.y / h };
+  }
+
+  function applyDockLayout() {
+    if (!touchViewer) return;
+    const { w, h } = viewSize();
+    const orientation = viewportOrientation(w, h);
+    placeDock(mouseDock, 'mouse', dockSpot(dockLayout, orientation, 'mouse'));
+    placeDock(dockKeyboard, 'keyboard', dockSpot(dockLayout, orientation, 'keyboard'));
+  }
+
+  function saveDockSpot(dock, spot) {
+    const { w, h } = viewSize();
+    dockLayout = withDockSpot(dockLayout, viewportOrientation(w, h), dock, spot);
+    writeDockLayout(globalThis.localStorage, dockLayout);
+  }
+
+  function resetDockLayout() {
+    dockLayout = {};
+    writeDockLayout(globalThis.localStorage, dockLayout);
+    applyDockLayout();
+  }
+
+  function makeDockMovable(handle, node, dock, onTap) {
+    if (!handle?.addEventListener || !node) return null;
+    let move = null;
+    let suppressClick = false;
+    const finish = (e, tapped) => {
+      if (!move || (e?.pointerId != null && e.pointerId !== move.id)) return;
+      const done = move;
+      move = null;
+      if (e?.pointerId != null && handle.hasPointerCapture?.(e.pointerId)) {
+        handle.releasePointerCapture(e.pointerId);
+      }
+      setClass(node, 'dock-moving', false);
+      if (done.moved) {
+        suppressClick = true;
+        setTimeout(() => {
+          suppressClick = false;
+        }, 0);
+        if (done.spot) saveDockSpot(dock, done.spot);
+      } else if (tapped) {
+        onTap?.();
+      }
+    };
+    handle.addEventListener('pointerdown', (e) => {
+      if (move) return;
+      if (handle !== node) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      try { handle.setPointerCapture?.(e.pointerId); } catch {}
+      const rect = node.getBoundingClientRect?.();
+      move = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        cx: rect ? rect.left + rect.width / 2 : e.clientX,
+        cy: rect ? rect.top + rect.height / 2 : e.clientY,
+        moved: false,
+        spot: null,
+      };
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!move || e.pointerId !== move.id) return;
+      const dx = e.clientX - move.startX;
+      const dy = e.clientY - move.startY;
+      if (!move.moved) {
+        if (Math.hypot(dx, dy) < DOCK_MOVE_THRESHOLD) return;
+        move.moved = true;
+        setClass(node, 'dock-moving', true);
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      const { w, h } = viewSize();
+      if (!w || !h) return;
+      move.spot = placeDock(node, dock, { x: (move.cx + dx) / w, y: (move.cy + dy) / h });
+    });
+    handle.addEventListener('pointerup', (e) => finish(e, true));
+    handle.addEventListener('pointercancel', (e) => finish(e, false));
+    handle.addEventListener('lostpointercapture', (e) => finish(e, false));
+    return {
+      consumeClick() {
+        const consumed = suppressClick;
+        suppressClick = false;
+        return consumed;
+      },
+    };
+  }
+
+  makeDockMovable($('mouseDockGrip'), mouseDock, 'mouse', () => {
+    const now = performance.now();
+    if (now - lastGripTapAt < 350) {
+      lastGripTapAt = -Infinity;
+      resetDockLayout();
+    } else {
+      lastGripTapAt = now;
+    }
+  });
+  const keyboardMove = makeDockMovable(dockKeyboard, dockKeyboard, 'keyboard');
 
   function refreshTouchMode() {
     if (!touchViewer) {
@@ -65,6 +211,7 @@ export function installMobileUI({
     mouseButton.setAttribute('aria-pressed', String(mouseOn));
     if (mouseOn) input.showCursor();
     else input.syncCursor();
+    applyDockLayout();
   }
 
   mouseButton.onclick = () => {
@@ -286,6 +433,7 @@ export function installMobileUI({
     zoom?.setKeyboardInset?.(inset, input.getAnchorClientY?.(), rowMargin);
   }
   if (touchViewer) {
+    window.addEventListener('resize', applyDockLayout);
     window.addEventListener('resize', syncKeyBarPosition);
     window.visualViewport?.addEventListener('resize', syncKeyBarPosition);
     window.visualViewport?.addEventListener('scroll', syncKeyBarPosition);
@@ -432,6 +580,7 @@ export function installMobileUI({
   if (dockKeyboard) {
     dockKeyboard.onclick = (e) => {
       e.stopPropagation();
+      if (keyboardMove?.consumeClick()) return;
       toggleSoftKeyboard();
     };
   }

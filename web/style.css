@@ -1250,6 +1250,81 @@ body.view-mode {
   width: 20px;
   height: 20px;
 }
+#mouseDock .dockGrip {
+  position: absolute;
+  top: -22px;
+  left: 50%;
+  width: 48px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  transform: translateX(-50%);
+  touch-action: none;
+  cursor: grab;
+}
+#mouseDock .dockGrip::after {
+  content: '';
+  width: 28px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+}
+#mouseDock.dock-placed {
+  left: var(--dock-left);
+  top: var(--dock-top);
+  bottom: auto;
+  height: auto;
+  padding: 8px;
+  transform-origin: center;
+}
+#mouseDock.dock-placed::before {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 89px 89px 24px 24px / 64px 64px 24px 24px;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+#mouseDock.dock-vertical {
+  --dock-scale: 1;
+  width: 68px;
+  padding: 6px;
+  grid-template-columns: 56px;
+  grid-template-rows: 64px 40px 64px;
+}
+#mouseDock.dock-vertical::before {
+  border-radius: 34px;
+}
+#mouseDock.dock-vertical .mouseWheel {
+  justify-self: center;
+  width: 26px;
+  margin: 0;
+}
+#mouseDock.dock-edge-left {
+  margin-left: env(safe-area-inset-left);
+}
+#mouseDock.dock-edge-right {
+  margin-left: calc(-1 * env(safe-area-inset-right));
+}
+#mouseDock.dock-moving,
+#dockKeyboard.dock-moving {
+  transition: none;
+}
+#dockKeyboard.dock-placed,
+#dockKeyboard.dock-placed.dock-solo {
+  left: var(--dock-left);
+  top: var(--dock-top);
+  bottom: auto;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+#dockKeyboard.dock-placed.dock-hidden {
+  transform: translate3d(-50%, 18px, 0) scale(0.86);
+}
+#dockKeyboard.dock-placed:active {
+  transform: translate3d(-50%, 0, 0) scale(0.94);
+}
+#viewer:has(#mouseDock.dragging) #dockKeyboard.dock-placed {
+  transform: translate3d(-50%, 0, 0) scale(0.86);
+}
 #mouseDock .mouseKey {
   min-width: 0;
   padding: 0;

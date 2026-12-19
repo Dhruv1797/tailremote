@@ -19,6 +19,7 @@
   "mouse.left.aria": "Clic gauche ou maintenir pour glisser",
   "mouse.mid.aria": "Clic milieu ou maintenir pour glisser",
   "mouse.right.aria": "Clic droit ou maintenir pour glisser",
+  "mouse.move.aria": "Glisser pour déplacer les contrôles souris. Toucher deux fois pour rétablir la position par défaut.",
   "keys.special": "Touches spéciales",
   "keys.hide": "Masquer le clavier",
   "conn.connecting": "Connexion au bureau…",

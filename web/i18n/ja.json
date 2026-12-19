@@ -19,6 +19,7 @@
   "mouse.left.aria": "左クリックまたは長押しでドラッグ",
   "mouse.mid.aria": "中クリックまたは長押しでドラッグ",
   "mouse.right.aria": "右クリックまたは長押しでドラッグ",
+  "mouse.move.aria": "ドラッグでマウス操作を移動。ダブルタップでデフォルトの位置にリセット。",
   "keys.special": "特殊キー",
   "keys.hide": "キーボードを閉じる",
   "conn.connecting": "デスクトップに接続中…",

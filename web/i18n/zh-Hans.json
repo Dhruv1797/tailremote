@@ -19,6 +19,7 @@
   "mouse.left.aria": "左键点击或按住拖动",
   "mouse.mid.aria": "中键点击或按住拖动",
   "mouse.right.aria": "右键点击或按住拖动",
+  "mouse.move.aria": "拖动以移动鼠标控制。双击可恢复到默认位置。",
   "keys.special": "快捷键",
   "keys.hide": "隐藏键盘",
   "conn.connecting": "正在连接到桌面…",

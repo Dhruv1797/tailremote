@@ -19,6 +19,7 @@
   "mouse.left.aria": "Linksklick oder zum Ziehen gedrückt halten",
   "mouse.mid.aria": "Mittelklick oder zum Ziehen gedrückt halten",
   "mouse.right.aria": "Rechtsklick oder zum Ziehen gedrückt halten",
+  "mouse.move.aria": "Ziehen, um die Maussteuerung zu verschieben. Doppeltippen setzt die Position auf den Standardwert zurück.",
   "keys.special": "Sondertasten",
   "keys.hide": "Tastatur ausblenden",
   "conn.connecting": "Verbindung zum Desktop wird hergestellt…",

@@ -19,6 +19,7 @@
   "mouse.left.aria": "Clique esquerdo ou segure para arrastar",
   "mouse.mid.aria": "Clique do meio ou segure para arrastar",
   "mouse.right.aria": "Clique direito ou segure para arrastar",
+  "mouse.move.aria": "Arraste para mover os controles do mouse. Toque duas vezes para redefinir para a posição padrão.",
   "keys.special": "Teclas especiais",
   "keys.hide": "Ocultar teclado",
   "conn.connecting": "Conectando ao seu computador…",

@@ -1,4 +1,4 @@
-export const I18N_VERSION = '7b5fcc04e517';
+export const I18N_VERSION = '0372e04f095e';
 
 export const SUPPORTED_LOCALES = [
   'en',
@@ -38,6 +38,7 @@ const EN_DICT = {
   "mouse.left.aria": "Left click or hold to drag",
   "mouse.mid.aria": "Middle click or hold to drag",
   "mouse.right.aria": "Right click or hold to drag",
+  "mouse.move.aria": "Drag to move the mouse controls. Double tap to reset to default position.",
   "keys.special": "Special keys",
   "keys.hide": "Hide keyboard",
   "conn.connecting": "Connecting to your desktop…",

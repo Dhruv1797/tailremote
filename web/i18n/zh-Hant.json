@@ -19,6 +19,7 @@
   "mouse.left.aria": "左鍵點擊或長按拖曳",
   "mouse.mid.aria": "中鍵點擊或長按拖曳",
   "mouse.right.aria": "右鍵點擊或長按拖曳",
+  "mouse.move.aria": "拖曳以移動滑鼠控制。點兩下可恢復至預設位置。",
   "keys.special": "快速鍵",
   "keys.hide": "隱藏鍵盤",
   "conn.connecting": "正在連線至桌面…",
